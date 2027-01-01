@@ -1,6 +1,8 @@
 html {
-  scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
 }
 @font-face {
 font-family: "Katahdin Round";
