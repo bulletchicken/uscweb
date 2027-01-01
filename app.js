@@ -1,56 +1,36 @@
-//oo wee oo... wee
-
-window.onload = function(){
-
-  var btnText = document.getElementById("btnText");
-
-  
-  //jQuery.easing.def = "easeInOutQuint";
-  $("html, body").animate({
-    scrollTop: $("#destination").offset().top
-  }, 6000, "easeInOutQuint"); 
-  
+function easeInOutQuint(t) {
+  return t < 0.5 ? 16 * t ** 5 : 1 - 16 * (1 - t) ** 5;
 }
 
-/*
-var scroll = new SmoothScroll('a[href*="#"]',{
-  easing: 'easeInOutQuint'
+window.addEventListener("load", () => {
+  const destination = document.getElementById("destination");
+  if (!destination || location.hash || window.scrollY !== 0) return;
+
+  const end = destination.getBoundingClientRect().top;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    window.scrollTo({ top: end, behavior: "instant" });
+    return;
+  }
+
+  const controls = new AbortController();
+  const start = performance.now();
+  const duration = 6000;
+
+  function frame(now) {
+    if (controls.signal.aborted) return;
+    const t = Math.max(0, Math.min(1, (now - start) / duration));
+    // Native smooth scrolling would restart the animation on every frame.
+    window.scrollTo({ top: end * easeInOutQuint(t), behavior: "instant" });
+    if (t < 1) requestAnimationFrame(frame);
+    else controls.abort();
+  }
+
+  for (const event of ["wheel", "touchstart", "pointerdown", "keydown", "hashchange", "pagehide"]) {
+    window.addEventListener(event, () => controls.abort(), { signal: controls.signal });
+  }
+  requestAnimationFrame(frame);
 });
-*/
 
-function empty(){
-    /*make smaller */
-    console.log(btnText);
-    btnText.innerHTML = "welcome";
-    
+function empty() {
+  document.getElementById("btnText").textContent = "welcome";
 }
-
-
-
-jQuery.easing['jswing'] = jQuery.easing['swing'];
-
-$.easing = Object.assign({}, $.easing, {
-  easeInOutQuint: function (x, t, b, c, d) {
-    if ((t/=d/2) < 1) return c/2*t*t*t*t*t + b;
-      console.log('hit');
-      return c/2*((t-=2)*t*t*t*t + 2) + b;
-    },
-})
-
-
-/*
-let called = false
-document.addEventListener("scroll", e => {
-  if (document.documentElement.scrollTop >= 2000) {
-    if (called) return
-    called = true
-    $("#particles-js").css({
-      position:'fixed',
-      top:0
-    })
-  }
-  if (document.documentElement.scrollTop < 2000) {
-    called=false;
-  }
-})
-*/
